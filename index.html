@@ -150,7 +150,7 @@ footer{text-align:center;background:#061e32;color:#cbd8df;padding:18px;font-size
 </section>
 <section class="form-section" id="enquiry"><div class="wrap form-layout"><div class="form-intro reveal"><div class="eyebrow" style="color:#087747">Let’s connect</div><h2>Tell us what your business needs.</h2><p>Complete the short form and JK Management Consultancies will receive your enquiry and contact details to follow up.</p><p><b>Prefer WhatsApp?</b><br>+966 56 999 6454<br>+966 54 277 6454</p></div>
 <div class="form-box reveal"><h2 style="font-size:25px;color:#082b46;margin:0 0 5px">Request a callback</h2><p class="muted" style="font-size:13px;margin:0 0 20px">Fields marked * are required.</p>
-<form id="leadForm" method="POST" target="submitFrame" action="PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE">\n<input type="hidden" name="consent" id="consentValue" value="">
+<form id="leadForm" method="POST" target="submitFrame" action="https://script.google.com/macros/s/AKfycbxAgRXxapVIPdQBRL6OfetIWq2UTKbKTiwSHLJdth4ak4hW6Rcb5DByqbFGe8j6o73SRw/exec">\n<input type="hidden" name="consent" id="consentValue" value="">
 <div class="field-grid">
 <div class="field"><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" required maxlength="100" placeholder="Your name"></div>
 <div class="field"><label for="phone">Mobile / WhatsApp number *</label><input id="phone" name="phone" autocomplete="tel" required maxlength="30" placeholder="+966 5X XXX XXXX"></div>
@@ -177,6 +177,7 @@ window.addEventListener('message',event=>{
 });
 form.addEventListener('submit',()=>{
  if(!form.reportValidity())return;
+ document.getElementById('consentValue').value=document.getElementById('consent').checked?'yes':'no';
  if(waiting)return;
  waiting=true;button.disabled=true;button.textContent='Submitting…';statusBox.className='';statusBox.textContent='Please wait while we send your enquiry.';
 });
