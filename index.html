@@ -169,30 +169,51 @@ footer{text-align:center;background:#061e32;color:#cbd8df;padding:18px;font-size
 <script>
 const observer=new IntersectionObserver(items=>items.forEach(x=>{if(x.isIntersecting){x.target.classList.add('show');observer.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(x=>observer.observe(x));
-const form=document.getElementById('leadForm'),statusBox=document.getElementById('formStatus'),button=document.getElementById('submitBtn');
-let waiting=false, submitTimer=null;
-const submitFrame=document.getElementById('submitFrame');
-let submissionStarted=false;
-submitFrame.addEventListener('load',()=>{
- if(!submissionStarted || !waiting)return;
- clearTimeout(submitTimer);
- waiting=false;
- submissionStarted=false;
- button.disabled=false;
- button.textContent='Submit enquiry';
- statusBox.className='success';
- statusBox.textContent='Thank you. Your enquiry has been submitted successfully. JK will contact you.';
- form.reset();
-});
-form.addEventListener('submit',()=>{
- if(!form.reportValidity())return;
- document.getElementById('consentValue').value=document.getElementById('consent').checked?'yes':'no';
- if(waiting)return;
- waiting=true; submissionStarted=true; button.disabled=true; button.textContent='Submitting…';
- statusBox.className=''; statusBox.textContent='Please wait while we send your enquiry.';
- clearTimeout(submitTimer);
- submitTimer=setTimeout(()=>{
-  if(waiting){waiting=false;button.disabled=false;button.textContent='Submit enquiry';statusBox.className='error';statusBox.textContent='We could not confirm submission. Please check your connection and the lead spreadsheet before trying again.';}
- },30000);
+const form=document.getElementById('leadForm');
+const statusBox=document.getElementById('formStatus');
+const button=document.getElementById('submitBtn');
+const SCRIPT_URL=form.action;
+let waiting=false;
+
+form.addEventListener('submit', async (event)=>{
+ event.preventDefault();
+ if(waiting || !form.reportValidity()) return;
+
+ document.getElementById('consentValue').value =
+   document.getElementById('consent').checked ? 'yes' : 'no';
+
+ waiting=true;
+ button.disabled=true;
+ button.textContent='Submitting…';
+ statusBox.className='';
+ statusBox.textContent='Please wait while we send your enquiry.';
+
+ try {
+   const body=new URLSearchParams();
+   for (const [key,value] of new FormData(form).entries()) {
+     if (typeof value === 'string') body.append(key,value);
+   }
+
+   // Apps Script is cross-origin. no-cors allows a simple form-encoded POST;
+   // the opaque response cannot expose backend details, but fetch completion
+   // confirms the browser finished sending the request.
+   await fetch(SCRIPT_URL,{
+     method:'POST',
+     mode:'no-cors',
+     body:body,
+     redirect:'follow'
+   });
+
+   statusBox.className='success';
+   statusBox.textContent='Thank you. Your enquiry has been sent. JK Management Consultancies will contact you.';
+   form.reset();
+ } catch (error) {
+   statusBox.className='error';
+   statusBox.textContent='We could not send your enquiry. Please check your internet connection and try again.';
+ } finally {
+   waiting=false;
+   button.disabled=false;
+   button.textContent='Submit enquiry';
+ }
 });
 </script></body></html>
