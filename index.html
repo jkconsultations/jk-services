@@ -171,22 +171,24 @@ const observer=new IntersectionObserver(items=>items.forEach(x=>{if(x.isIntersec
 document.querySelectorAll('.reveal').forEach(x=>observer.observe(x));
 const form=document.getElementById('leadForm'),statusBox=document.getElementById('formStatus'),button=document.getElementById('submitBtn');
 let waiting=false, submitTimer=null;
-window.addEventListener('message',event=>{
- if(event.data==='JK_LEAD_OK'){
-  clearTimeout(submitTimer); waiting=false; button.disabled=false; button.textContent='Submit enquiry';
-  statusBox.className='success'; statusBox.textContent='Thank you. Your enquiry has been submitted successfully. JK will contact you.';
-  form.reset();
- }
- if(event.data==='JK_LEAD_ERROR'){
-  clearTimeout(submitTimer); waiting=false; button.disabled=false; button.textContent='Submit enquiry';
-  statusBox.className='error'; statusBox.textContent='We could not submit your enquiry. Please try again or contact JK on WhatsApp.';
- }
+const submitFrame=document.getElementById('submitFrame');
+let submissionStarted=false;
+submitFrame.addEventListener('load',()=>{
+ if(!submissionStarted || !waiting)return;
+ clearTimeout(submitTimer);
+ waiting=false;
+ submissionStarted=false;
+ button.disabled=false;
+ button.textContent='Submit enquiry';
+ statusBox.className='success';
+ statusBox.textContent='Thank you. Your enquiry has been submitted successfully. JK will contact you.';
+ form.reset();
 });
 form.addEventListener('submit',()=>{
  if(!form.reportValidity())return;
  document.getElementById('consentValue').value=document.getElementById('consent').checked?'yes':'no';
  if(waiting)return;
- waiting=true; button.disabled=true; button.textContent='Submitting…';
+ waiting=true; submissionStarted=true; button.disabled=true; button.textContent='Submitting…';
  statusBox.className=''; statusBox.textContent='Please wait while we send your enquiry.';
  clearTimeout(submitTimer);
  submitTimer=setTimeout(()=>{
